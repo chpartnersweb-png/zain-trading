@@ -1,19 +1,45 @@
+// Displayed addresses and structured data share the same source.
+const headOfficeAddress = {
+  postalCode: '340-0052',
+  addressRegion: '埼玉県',
+  addressLocality: '草加市',
+  streetAddress: '金明町竹林コテージ第5迎賓ゲスト館 226',
+  addressCountry: 'JP',
+};
+const yardAddress = {
+  addressRegion: '千葉県',
+  addressLocality: '野田市',
+  streetAddress: '東金野井1405-10',
+  addressCountry: 'JP',
+};
+const businessHours = {
+  days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+  opens: '09:00',
+  closes: '18:00',
+};
+
 export const site = {
   name: 'ゼーントレーディング合同会社',
   englishName: 'ZAIN TRADING',
   representative: 'トスィーフ',
   phone: '080-9489-1664',
   phoneHref: 'tel:08094891664',
-  postalCode: '340-0052',
-  address: '埼玉県草加市金明町竹林コテージ第5迎賓ゲスト館 226',
+  internationalPhone: '+81-80-9489-1664',
+  postalCode: headOfficeAddress.postalCode,
+  address: `${headOfficeAddress.addressRegion}${headOfficeAddress.addressLocality}${headOfficeAddress.streetAddress}`,
+  addressDetails: headOfficeAddress,
   access: '新田駅から徒歩6分',
-  yardAddress: '千葉県野田市東金野井1405-10',
-  hours: '平日 9:00〜18:00',
+  yardAddress: `${yardAddress.addressRegion}${yardAddress.addressLocality}${yardAddress.streetAddress}`,
+  yardAddressDetails: yardAddress,
+  hours: `平日 ${businessHours.opens.replace(/^0/, '')}〜${businessHours.closes}`,
   line: 'https://line.me/ti/p/keXESPaRvd',
   instagram: 'https://www.instagram.com/zaintradingjapan/',
   tiktok: 'https://vt.tiktok.com/ZSsQFPJbC/',
-  title: 'ゼーントレーディング合同会社｜車の買取・販売・全国対応',
-  description: '車を買いたい方も、売りたい方も。ゼーントレーディング合同会社は全国からのご相談に対応。幅広い取扱品目について、LINEやお電話で気軽にご相談いただけます。埼玉県草加市の本社、千葉県野田市のヤードをご案内します。',
+  openingDays: businessHours.days,
+  opens: businessHours.opens,
+  closes: businessHours.closes,
+  title: '中古車買取・販売｜草加市・野田市のゼーントレーディング合同会社',
+  description: '埼玉県草加市のゼーントレーディング合同会社。中古車の買取・販売、トラック・商用車の購入・売却を全国からご相談いただけます。新田駅徒歩6分の本社と千葉県野田市のヤード。LINE・電話で気軽にお問い合わせください。',
 };
 
 export const mapLink = (address: string) =>

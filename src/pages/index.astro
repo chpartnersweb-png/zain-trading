@@ -3,6 +3,7 @@ import { Image, getImage } from 'astro:assets';
 import Icon from '../components/Icon.astro';
 import ActionLink from '../components/ActionLink.astro';
 import { site, navigation, reasons, purchaseSteps, saleSteps, faqs, mapLink } from '../data/site';
+import { createStructuredData, serializeStructuredData } from '../lib/seo';
 import '../styles/global.css';
 import logo from '../assets/logo.png';
 import office from '../assets/0FC4E8F5-0CA2-4061-BF74-8EB99354C3BF - HIROTO .t.jpg';
@@ -17,22 +18,28 @@ import truck from '../assets/generated/truck.png';
 import transport from '../assets/generated/transport.png';
 import detail from '../assets/generated/detail.png';
 
-const mobileHero = await getImage({ src: mobile, width: 900, format: 'webp', quality: 85 });
+if (!Astro.site) throw new Error('Set the public URL in astro.config.mjs.');
+const canonicalURL = new URL('/', Astro.site);
+const ogImage = new URL('/ogp.png', Astro.site).href;
+const [mobileHero, officeSEOImage, logoSEOImage] = await Promise.all([
+  getImage({ src: mobile, width: 900, format: 'webp', quality: 85 }),
+  getImage({ src: office, width: 1100, format: 'webp' }),
+  getImage({ src: logo, width: 512, format: 'webp' }),
+]);
 const categories = [
   { number: '01', image: compact, alt: '軽自動車とコンパクトカーのイメージ', en: 'COMPACT & KEI', title: '軽自動車・コンパクトカー', text: '通勤やお買い物など、毎日の暮らしに。' },
   { number: '02', image: suv, alt: 'SUVとミニバンのイメージ', en: 'SUV & MINIVAN', title: '普通車・SUV・ミニバン', text: 'ご家族とのお出かけにも、趣味の時間にも。' },
   { number: '03', image: truck, alt: 'トラックと商用バンのイメージ', en: 'TRUCK & VAN', title: 'トラック・商用車', text: 'お仕事で使う一台の購入・売却にも。' },
 ];
-const schema = {
-  '@context': 'https://schema.org', '@type': 'AutoDealer', name: site.name,
-  alternateName: site.englishName, description: site.description, telephone: site.phone,
-  address: { '@type': 'PostalAddress', postalCode: site.postalCode, addressRegion: '埼玉県', addressLocality: '草加市', streetAddress: '金明町竹林コテージ第5迎賓ゲスト館 226', addressCountry: 'JP' },
-  openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '18:00' },
-  areaServed: { '@type': 'Country', name: '日本' },
-  sameAs: [site.instagram, site.tiktok, site.line], hasMap: mapLink(site.address),
-};
-const canonicalURL = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
-const ogImage = Astro.site ? new URL('/ogp.png', Astro.site).href : '/ogp.png';
+const schema = createStructuredData(Astro.site, {
+  url: new URL(officeSEOImage.src, Astro.site).href,
+  width: 1100,
+  height: Math.round(1100 * office.height / office.width),
+}, {
+  url: new URL(logoSEOImage.src, Astro.site).href,
+  width: 512,
+  height: Math.round(512 * logo.height / logo.width),
+});
 ---
 
 <!doctype html>
@@ -42,20 +49,31 @@ const ogImage = Astro.site ? new URL('/ogp.png', Astro.site).href : '/ogp.png';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#080808" />
     <meta name="description" content={site.description} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="application-name" content={site.name} />
     <meta name="format-detection" content="telephone=no" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
-    {canonicalURL && <link rel="canonical" href={canonicalURL} />}
+    <link rel="canonical" href={canonicalURL.href} />
+    <link rel="sitemap" type="application/xml" href={new URL('/sitemap.xml', Astro.site).href} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ja_JP" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={site.title} />
     <meta property="og:description" content={site.description} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:secure_url" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1744" />
+    <meta property="og:image:height" content="901" />
     <meta property="og:image:alt" content={site.name} />
-    {canonicalURL && <meta property="og:url" content={canonicalURL.href} />}
+    <meta property="og:url" content={canonicalURL.href} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={site.title} />
+    <meta name="twitter:description" content={site.description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={site.name} />
     <title>{site.title}</title>
-    <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+    <script type="application/ld+json" set:html={serializeStructuredData(schema)} />
   </head>
   <body>
     <a class="skip-link" href="#main">本文へ移動</a>
@@ -83,17 +101,17 @@ const ogImage = Astro.site ? new URL('/ogp.png', Astro.site).href : '/ogp.png';
         <div class="hero__shade"></div><div class="hero__grid" aria-hidden="true"></div>
         <div class="hero__content wrap">
           <p class="hero__eyebrow" data-hero>BUY. SELL. CONNECT.</p>
-          <p class="hero__badge" data-hero><span></span>全国対応 ／ 車の買取・販売</p>
+          <p class="hero__badge" data-hero><span></span>全国対応 ／ 中古車の買取・販売</p>
           <h1 id="hero-title" data-hero>車を買うときも、<br />売るときも。</h1>
           <p class="hero__sub" data-hero>まずは、気軽にご相談を。</p>
-          <p class="hero__description" data-hero>あなたの「買いたい」「売りたい」に、<br />全国どこからでもお応えします。</p>
+          <p class="hero__description" data-hero>埼玉県草加市・千葉県野田市を拠点に、<br />中古車の購入・売却を全国からご相談いただけます。</p>
           <div class="hero__actions" data-hero><ActionLink href={site.line} label="LINEで相談する" icon="line" external /><a class="hero__phone" href={site.phoneHref}><Icon name="phone" /><span>{site.phone}<small>{site.hours}</small></span></a></div>
         </div>
         <div class="hero__bottom wrap"><span>SAITAMA / NODA / ALL JAPAN</span><a href="#service">SCROLL TO EXPLORE<span class="scroll-line"></span></a></div>
       </section>
 
       <section class="intro section" id="service" aria-labelledby="intro-title"><div class="wrap">
-        <div class="section-heading" data-reveal><div><p class="eyebrow">YOUR NEXT STEP</p><h2 id="intro-title">買いたい。売りたい。<br />その想いから、はじめましょう。</h2></div><p class="section-lead">お探しの一台のことも、<br />大切に乗ってきたお車のことも。<br />ゼーントレーディングへご相談ください。</p></div>
+        <div class="section-heading" data-reveal><div><p class="eyebrow">YOUR NEXT STEP</p><h2 id="intro-title">中古車の購入・売却を、<br />もっと気軽に。</h2></div><p class="section-lead">お探しの一台のことも、<br />大切に乗ってきたお車のことも。<br />ゼーントレーディングへご相談ください。</p></div>
         <div class="intent-links" data-reveal><a href="#buy"><span class="intent-links__en">I WANT TO BUY</span><span class="intent-links__label">車を<span>買いたい</span></span><span class="circle-arrow"><Icon /></span></a><a href="#sell"><span class="intent-links__en">I WANT TO SELL</span><span class="intent-links__label">車を<span>売りたい</span></span><span class="circle-arrow"><Icon /></span></a></div>
         <article class="service-row" id="buy">
           <figure class="service-row__photo" data-reveal><Image src={purchase} alt="購入を検討する乗用車が並ぶイメージ" width={1100} widths={[480, 800, 1100]} sizes="(max-width: 800px) 100vw, 60vw" format="webp" loading="lazy" /><span class="photo-number" aria-hidden="true">01</span></figure>
