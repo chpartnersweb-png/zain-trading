@@ -1,16 +1,158 @@
 ---
+import { Image, getImage } from 'astro:assets';
+import Icon from '../components/Icon.astro';
+import ActionLink from '../components/ActionLink.astro';
+import { site, navigation, reasons, purchaseSteps, saleSteps, faqs, mapLink } from '../data/site';
+import '../styles/global.css';
+import logo from '../assets/logo.png';
+import office from '../assets/0FC4E8F5-0CA2-4061-BF74-8EB99354C3BF - HIROTO .t.jpg';
+import yard from '../assets/20DF1B97-ABDE-4F9A-9CD6-ED119BBC4CE1 - HIROTO .t.jpg';
+import hero from '../assets/generated/hero.png';
+import mobile from '../assets/generated/mobile.png';
+import purchase from '../assets/generated/purchase.png';
+import sale from '../assets/generated/sale.png';
+import compact from '../assets/generated/compact.png';
+import suv from '../assets/generated/suv.png';
+import truck from '../assets/generated/truck.png';
+import transport from '../assets/generated/transport.png';
+import detail from '../assets/generated/detail.png';
+
+const mobileHero = await getImage({ src: mobile, width: 900, format: 'webp', quality: 85 });
+const categories = [
+  { number: '01', image: compact, alt: '軽自動車とコンパクトカーのイメージ', en: 'COMPACT & KEI', title: '軽自動車・コンパクトカー', text: '通勤やお買い物など、毎日の暮らしに。' },
+  { number: '02', image: suv, alt: 'SUVとミニバンのイメージ', en: 'SUV & MINIVAN', title: '普通車・SUV・ミニバン', text: 'ご家族とのお出かけにも、趣味の時間にも。' },
+  { number: '03', image: truck, alt: 'トラックと商用バンのイメージ', en: 'TRUCK & VAN', title: 'トラック・商用車', text: 'お仕事で使う一台の購入・売却にも。' },
+];
+const schema = {
+  '@context': 'https://schema.org', '@type': 'AutoDealer', name: site.name,
+  alternateName: site.englishName, description: site.description, telephone: site.phone,
+  address: { '@type': 'PostalAddress', postalCode: site.postalCode, addressRegion: '埼玉県', addressLocality: '草加市', streetAddress: '金明町竹林コテージ第5迎賓ゲスト館 226', addressCountry: 'JP' },
+  openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '18:00' },
+  areaServed: { '@type': 'Country', name: '日本' },
+  sameAs: [site.instagram, site.tiktok, site.line], hasMap: mapLink(site.address),
+};
+const canonicalURL = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
+const ogImage = Astro.site ? new URL('/ogp.png', Astro.site).href : '/ogp.png';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080808" />
+    <meta name="description" content={site.description} />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    {canonicalURL && <link rel="canonical" href={canonicalURL} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={site.title} />
+    <meta property="og:description" content={site.description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={site.name} />
+    {canonicalURL && <meta property="og:url" content={canonicalURL.href} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>{site.title}</title>
+    <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へ移動</a>
+    <header class="site-header" data-header>
+      <a class="brand" href="#home" aria-label={`${site.name} ホームへ`}>
+        <Image src={logo} alt="" width={68} height={63} format="webp" loading="eager" class="brand__mark" />
+        <span class="brand__type"><strong>ZAIN TRADING</strong><span>{site.name}</span></span>
+      </a>
+      <nav class="desktop-nav" aria-label="メインナビゲーション">{navigation.map(item => <a href={item.href}>{item.label}</a>)}</nav>
+      <a class="header-line" href={site.line} aria-label="LINEで相談する" target="_blank" rel="noopener noreferrer"><Icon name="line" /><span>LINEで相談</span><Icon name="external" /></a>
+      <details class="mobile-menu" data-menu>
+        <summary aria-label="メニューを開閉"><span class="menu-icon"><i></i><i></i></span><span class="menu-label">MENU</span></summary>
+        <nav class="mobile-menu__panel" aria-label="モバイルナビゲーション">
+          <p class="eyebrow">ZAIN TRADING</p>
+          {navigation.map((item, i) => <a class="mobile-menu__item" href={item.href}><span class="mono">0{i + 1}</span>{item.label}<Icon /></a>)}
+          <a class="mobile-menu__item" href="#faq"><span class="mono">06</span>よくあるご質問<Icon /></a>
+          <div class="mobile-menu__contact"><ActionLink href={site.line} label="LINEで相談する" icon="line" external /><a class="menu-phone" href={site.phoneHref}><Icon name="phone" />{site.phone}</a><small>{site.hours}</small></div>
+        </nav>
+      </details>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero" id="home" aria-labelledby="hero-title">
+        <picture class="hero__media"><source media="(max-width: 640px)" srcset={mobileHero.src} width={mobileHero.attributes.width} height={mobileHero.attributes.height} /><Image src={hero} alt="落ち着いた夕景にたたずむSUVのイメージ" width={1920} widths={[960, 1440, 1920]} sizes="100vw" format="webp" quality={86} loading="eager" fetchpriority="high" /></picture>
+        <div class="hero__shade"></div><div class="hero__grid" aria-hidden="true"></div>
+        <div class="hero__content wrap">
+          <p class="hero__eyebrow" data-hero>BUY. SELL. CONNECT.</p>
+          <p class="hero__badge" data-hero><span></span>全国対応 ／ 車の買取・販売</p>
+          <h1 id="hero-title" data-hero>車を買うときも、<br />売るときも。</h1>
+          <p class="hero__sub" data-hero>まずは、気軽にご相談を。</p>
+          <p class="hero__description" data-hero>あなたの「買いたい」「売りたい」に、<br />全国どこからでもお応えします。</p>
+          <div class="hero__actions" data-hero><ActionLink href={site.line} label="LINEで相談する" icon="line" external /><a class="hero__phone" href={site.phoneHref}><Icon name="phone" /><span>{site.phone}<small>{site.hours}</small></span></a></div>
+        </div>
+        <div class="hero__bottom wrap"><span>SAITAMA / NODA / ALL JAPAN</span><a href="#service">SCROLL TO EXPLORE<span class="scroll-line"></span></a></div>
+      </section>
+
+      <section class="intro section" id="service" aria-labelledby="intro-title"><div class="wrap">
+        <div class="section-heading" data-reveal><div><p class="eyebrow">YOUR NEXT STEP</p><h2 id="intro-title">買いたい。売りたい。<br />その想いから、はじめましょう。</h2></div><p class="section-lead">お探しの一台のことも、<br />大切に乗ってきたお車のことも。<br />ゼーントレーディングへご相談ください。</p></div>
+        <div class="intent-links" data-reveal><a href="#buy"><span class="intent-links__en">I WANT TO BUY</span><span class="intent-links__label">車を<span>買いたい</span></span><span class="circle-arrow"><Icon /></span></a><a href="#sell"><span class="intent-links__en">I WANT TO SELL</span><span class="intent-links__label">車を<span>売りたい</span></span><span class="circle-arrow"><Icon /></span></a></div>
+        <article class="service-row" id="buy">
+          <figure class="service-row__photo" data-reveal><Image src={purchase} alt="購入を検討する乗用車が並ぶイメージ" width={1100} widths={[480, 800, 1100]} sizes="(max-width: 800px) 100vw, 60vw" format="webp" loading="lazy" /><span class="photo-number" aria-hidden="true">01</span></figure>
+          <div class="service-row__body" data-reveal><p class="eyebrow">BUY A CAR</p><h3>次の一台を、<br />一緒に考える。</h3><p>毎日の移動に。家族との時間に。お仕事に。<br />ご希望の車種やご予算、使い方をお聞かせください。まだ車種が決まっていない方も、気軽にご相談いただけます。</p><ul class="service-tags"><li>車種のご相談</li><li>ご予算・用途のご相談</li><li>乗用車・商用車</li><li>全国対応</li></ul><div class="consult-hint"><span>LINEでお伝えください</span><p>ご希望の車種 ／ ご予算 ／ 使い方</p></div><ActionLink href={site.line} label="購入についてLINEで相談" icon="line" external /></div>
+        </article>
+        <article class="service-row service-row--reverse" id="sell">
+          <figure class="service-row__photo" data-reveal><Image src={sale} alt="車両の状態を確認する作業のイメージ" width={1100} widths={[480, 800, 1100]} sizes="(max-width: 800px) 100vw, 60vw" format="webp" loading="lazy" /><span class="photo-number" aria-hidden="true">02</span></figure>
+          <div class="service-row__body" data-reveal><p class="eyebrow">SELL YOUR CAR</p><h3>大切な一台を、<br />次の出会いへ。</h3><p>お乗り換えや、使わなくなったお車の売却に。<br />まずはお車の情報をお知らせください。写真を送りながら、LINEでご相談いただけます。</p><ul class="service-tags"><li>乗り換えのご相談</li><li>使わなくなった車</li><li>トラック・商用車</li><li>写真で相談</li></ul><div class="consult-hint"><span>LINEでお伝えください</span><p>車種 ／ 年式 ／ 走行距離 ／ お車の写真</p></div><ActionLink href={site.line} label="売却についてLINEで相談" icon="line" external /></div>
+        </article>
+      </div></section>
+
+      <section class="items section" aria-labelledby="items-title"><div class="wrap">
+        <div class="section-heading section-heading--compact" data-reveal><div><p class="eyebrow">A WIDE RANGE OF VEHICLES</p><h2 id="items-title">暮らしの車も、働く車も。</h2></div><p class="section-lead">幅広い取扱品目で、<br />さまざまなご希望にお応えします。</p></div>
+        <div class="item-grid">{categories.map(item => <article class="item-card" data-reveal><div class="item-card__image"><Image src={item.image} alt={item.alt} width={680} widths={[400, 680]} sizes="(max-width: 640px) 100vw, 33vw" format="webp" loading="lazy" /><span class="item-card__number">{item.number}</span></div><div class="item-card__body"><p class="eyebrow">{item.en}</p><h3>{item.title}</h3><p>{item.text}</p></div></article>)}</div>
+        <div class="items__foot"><a class="inline-link" href={site.line} target="_blank" rel="noopener noreferrer">その他の品目も、まずはご相談を<Icon name="external" /></a></div>
+      </div></section>
+
+      <section class="reasons section" id="reasons" aria-labelledby="reasons-title"><div class="wrap reasons__layout">
+        <div class="reasons__visual" data-reveal><p class="eyebrow">WHY ZAIN TRADING</p><h2 id="reasons-title">距離をこえて、<br />気持ちに寄り添う。</h2><p class="reasons__intro">はじめての方も、遠方の方も。<br />相談しやすい窓口でありたいと考えています。</p><figure><Image src={transport} alt="車両を運ぶキャリアカーのイメージ" width={1000} widths={[480, 800, 1000]} sizes="(max-width: 800px) 100vw, 48vw" format="webp" loading="lazy" /><figcaption>全国からのご相談に対応</figcaption></figure><span class="reasons__word" aria-hidden="true">ALL JAPAN.</span></div>
+        <div class="reason-list">{reasons.map(reason => <article class="reason" data-reveal><span class="reason__number">{reason.number}</span><div><h3>{reason.title}</h3><p>{reason.text}</p></div></article>)}<ActionLink href={site.line} label="まずはLINEで話してみる" icon="line" external /></div>
+      </div></section>
+
+      <section class="flow section" id="flow" aria-labelledby="flow-title"><div class="wrap">
+        <div class="section-heading" data-reveal><div><p class="eyebrow">HOW IT WORKS</p><h2 id="flow-title">ご相談から、お取引まで。</h2></div><p class="section-lead">まずは、分かることから。<br />ご相談内容に合わせてご案内します。</p></div>
+        <div class="flow-grid">{[{ en: 'BUY', title: '車を買いたい方', steps: purchaseSteps }, { en: 'SELL', title: '車を売りたい方', steps: saleSteps }].map(flow => <article class="flow-panel" data-reveal><div class="flow-panel__heading"><span>{flow.en}</span><h3>{flow.title}</h3><Icon /></div><ol>{flow.steps.map((step, i) => <li><span class="step-number">0{i + 1}</span><div><h4>{step.title}</h4><p>{step.text}</p></div></li>)}</ol></article>)}</div>
+        <p class="flow__note">お取引の条件・必要書類・引取や輸送の方法は、ご相談内容に応じてご案内します。</p><div class="flow__cta"><ActionLink href={site.line} label="LINEから相談をはじめる" icon="line" external /></div>
+      </div></section>
+
+      <section class="company section" id="company" aria-labelledby="company-title"><div class="wrap">
+        <div class="section-heading" data-reveal><div><p class="eyebrow">ABOUT US</p><h2 id="company-title">車のことを、<br />気軽に話せる会社へ。</h2></div><p class="section-lead">埼玉県草加市の本社と、千葉県野田市のヤード。<br />ここから、全国の「買いたい」「売りたい」を<br class="desktop-break" />つないでいきます。</p></div>
+        <div class="company__gallery" data-reveal><figure><Image src={office} alt="ゼーントレーディングの看板と商談スペース" width={1100} widths={[480, 800, 1100]} sizes="(max-width: 640px) 100vw, 58vw" format="webp" loading="lazy" /><figcaption><span>OUR OFFICE</span>お話を伺う、相談の場所。</figcaption></figure><figure><Image src={yard} alt="ZAIN TRADINGの看板が掲げられた外観" width={900} widths={[480, 900]} sizes="(max-width: 640px) 100vw, 42vw" format="webp" loading="lazy" /><figcaption><span>ZAIN TRADING</span>全国へつながる、私たちの拠点。</figcaption></figure></div>
+        <div class="company__information"><div class="company__identity" data-reveal><Image src={logo} alt="ゼーントレーディングの赤い車のロゴ" width={220} format="webp" loading="lazy" /><p class="eyebrow">COMPANY PROFILE</p><h3>{site.name}</h3></div><dl class="company-table" data-reveal><div><dt>会社名</dt><dd>{site.name}</dd></div><div><dt>代表者</dt><dd>{site.representative}</dd></div><div><dt>本社所在地</dt><dd>〒{site.postalCode}<br />{site.address}</dd></div><div><dt>ヤード所在地</dt><dd>{site.yardAddress}</dd></div><div><dt>電話番号</dt><dd><a href={site.phoneHref}>{site.phone}<Icon name="phone" /></a></dd></div><div><dt>営業時間</dt><dd>{site.hours}</dd></div><div><dt>ご相談内容</dt><dd>車両の買取・販売、幅広い取扱品目のご相談</dd></div></dl></div>
+      </div></section>
+
+      <section class="access section" id="access" aria-labelledby="access-title"><div class="wrap">
+        <div class="section-heading section-heading--compact" data-reveal><div><p class="eyebrow">OUR LOCATIONS</p><h2 id="access-title">本社・ヤードへのアクセス。</h2></div></div>
+        <div class="access-grid"><article class="location" data-reveal><div class="location__top"><span class="location__number">01 / HEAD OFFICE</span><Icon name="pin" /></div><h3>本社<span>埼玉県草加市</span></h3><address>〒{site.postalCode}<br />{site.address}</address><p class="location__access"><span></span>{site.access}</p><ActionLink href={mapLink(site.address)} label="本社をGoogleマップで見る" variant="outline" external /></article><article class="location location--yard" data-reveal><div class="location__top"><span class="location__number">02 / NODA YARD</span><Icon name="pin" /></div><h3>野田ヤード<span>千葉県野田市</span></h3><address>{site.yardAddress}</address><p class="location__access"><span></span>ご来訪の際は、事前にお問い合わせください。</p><ActionLink href={mapLink(site.yardAddress)} label="ヤードをGoogleマップで見る" variant="outline" external /></article></div>
+      </div></section>
+
+      <section class="faq section" id="faq" aria-labelledby="faq-title"><div class="wrap faq__layout">
+        <div data-reveal><p class="eyebrow">QUESTIONS & ANSWERS</p><h2 id="faq-title">よくあるご質問</h2><p class="faq__lead">相談する前の、ちょっとした疑問に。<br />このほかのご質問も、LINEでどうぞ。</p><a class="inline-link" href={site.line} target="_blank" rel="noopener noreferrer">LINEで質問する<Icon name="external" /></a></div>
+        <div class="faq-list" data-reveal>{faqs.map(faq => <details class="faq-item"><summary><span class="faq-item__q">Q.</span><span>{faq.question}</span><Icon name="plus" class="faq-item__toggle" /></summary><div class="faq-item__answer"><span>A.</span><p>{faq.answer}</p></div></details>)}</div>
+      </div></section>
+
+      <section class="contact section" id="contact" aria-labelledby="contact-title">
+        <Image class="contact__image" src={detail} alt="" width={1600} widths={[640, 1000, 1600]} sizes="100vw" format="webp" loading="lazy" /><div class="contact__shade"></div>
+        <div class="wrap contact__inner" data-reveal><p class="eyebrow">LET’S TALK ABOUT YOUR CAR.</p><h2 id="contact-title">その一台のこと、<br />話してみませんか。</h2><p class="contact__lead">買いたい方も、売りたい方も。<br />全国どこからでも、気軽にご相談ください。</p><div class="contact__actions"><ActionLink href={site.line} label="LINEで相談する" icon="line" external /><a class="contact__phone" href={site.phoneHref}><Icon name="phone" /><span>{site.phone}<small>電話受付：{site.hours}</small></span></a></div><div class="contact__social"><span>FOLLOW US</span><a href={site.instagram} target="_blank" rel="noopener noreferrer"><Icon name="instagram" />Instagram<Icon name="external" /></a><a href={site.tiktok} target="_blank" rel="noopener noreferrer"><Icon name="tiktok" />TikTok<Icon name="external" /></a></div></div>
+        <span class="contact__word" aria-hidden="true">ZAIN TRADING</span>
+      </section>
+    </main>
+
+    <footer class="site-footer"><div class="wrap">
+      <div class="footer-top"><a class="brand" href="#home" aria-label={`${site.name} ホームへ`}><Image src={logo} alt="" width={68} height={63} format="webp" loading="lazy" class="brand__mark" /><span class="brand__type"><strong>ZAIN TRADING</strong><span>{site.name}</span></span></a><a class="back-top" href="#home">BACK TO TOP<Icon /></a></div>
+      <div class="footer-main"><div><p class="footer-company">{site.name}</p><p>〒{site.postalCode}<br />{site.address}</p><p class="footer-yard">野田ヤード：{site.yardAddress}</p><a href={site.phoneHref}>TEL. {site.phone}</a><p>{site.hours}</p></div><nav aria-label="フッターナビゲーション">{navigation.map(item => <a href={item.href}>{item.label}</a>)}<a href="#faq">よくあるご質問</a><a href="#contact">お問い合わせ</a></nav><div class="footer-social"><a href={site.line} target="_blank" rel="noopener noreferrer"><Icon name="line" />LINE<Icon name="external" /></a><a href={site.instagram} target="_blank" rel="noopener noreferrer"><Icon name="instagram" />Instagram<Icon name="external" /></a><a href={site.tiktok} target="_blank" rel="noopener noreferrer"><Icon name="tiktok" />TikTok<Icon name="external" /></a></div></div>
+      <div class="footer-bottom"><span>BUY. SELL. CONNECT.</span><small>© {new Date().getFullYear()} ZAIN TRADING. All Rights Reserved.</small></div>
+    </div></footer>
+    <nav class="mobile-contact" aria-label="お問い合わせ"><a href={site.line} target="_blank" rel="noopener noreferrer"><Icon name="line" /><span>LINEで相談</span><Icon name="external" /></a><a href={site.phoneHref}><Icon name="phone" /><span>電話する<small>平日 9:00〜18:00</small></span></a></nav>
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
 </html>

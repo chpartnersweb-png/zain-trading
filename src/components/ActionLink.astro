@@ -1,0 +1,9 @@
+---
+import Icon from './Icon.astro';
+interface Props { href: string; label: string; variant?: 'red' | 'outline' | 'light' | 'text'; icon?: 'line' | 'phone'; external?: boolean; class?: string; }
+const { href, label, variant = 'red', icon, external = false, class: className = '' } = Astro.props;
+---
+<a href={href} class:list={['action', `action--${variant}`, className]} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
+  <span class="action__label">{icon && <Icon name={icon} />}<span>{label}</span></span>
+  <Icon name={external ? 'external' : 'arrow'} class="action__arrow" />
+</a>
