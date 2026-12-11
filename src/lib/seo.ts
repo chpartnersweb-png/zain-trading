@@ -60,6 +60,10 @@ export function createStructuredData(origin: URL, officeImage: BusinessImage, lo
           contactType: 'customer service',
           url: `${home}#contact`,
           areaServed: 'JP',
+        }, {
+          '@type': 'ContactPoint',
+          contactType: 'customer service',
+          url: site.whatsapp,
         }],
         sameAs: [site.instagram, site.tiktok, site.line],
       },
@@ -69,7 +73,7 @@ export function createStructuredData(origin: URL, officeImage: BusinessImage, lo
         name: `${site.name} 野田ヤード`,
         url: `${home}#access`,
         address: { '@type': 'PostalAddress', ...site.yardAddressDetails },
-        hasMap: mapLink(site.yardAddress),
+        hasMap: site.yardMap,
       },
       {
         '@type': 'WebSite',

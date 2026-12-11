@@ -36,6 +36,7 @@ media.add('(prefers-reduced-motion: no-preference)', () => {
 });
 // Native touch/keyboard scrolling; smooth wheel scrolling on desktop only.
 media.add('(min-width: 801px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
-  const lenis = new Lenis({ autoRaf: true, smoothWheel: true, syncTouch: false, lerp: 0.1, anchors: { offset: -108 } });
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const lenis = new Lenis({ autoRaf: true, smoothWheel: true, syncTouch: false, lerp: 0.1, anchors: { offset: -((header?.offsetHeight ?? 128) + 24) } });
   return () => lenis.destroy();
 });

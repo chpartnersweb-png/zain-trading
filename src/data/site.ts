@@ -31,22 +31,25 @@ export const site = {
   access: '新田駅から徒歩6分',
   yardAddress: `${yardAddress.addressRegion}${yardAddress.addressLocality}${yardAddress.streetAddress}`,
   yardAddressDetails: yardAddress,
+  yardMap: 'https://maps.app.goo.gl/LA5zX1X3y318QYMA6?g_st=il',
   hours: `平日 ${businessHours.opens.replace(/^0/, '')}〜${businessHours.closes}`,
   line: 'https://line.me/ti/p/keXESPaRvd',
+  whatsapp: 'https://wa.me/qr/36RUQR7JFIHMO1?s=p',
   instagram: 'https://www.instagram.com/zaintradingjapan/',
   tiktok: 'https://vt.tiktok.com/ZSsQFPJbC/',
   openingDays: businessHours.days,
   opens: businessHours.opens,
   closes: businessHours.closes,
-  title: '中古車買取・販売｜草加市・野田市のゼーントレーディング合同会社',
-  description: '埼玉県草加市のゼーントレーディング合同会社。中古車の買取・販売、トラック・商用車の購入・売却を全国からご相談いただけます。新田駅徒歩6分の本社と千葉県野田市のヤード。LINE・電話で気軽にお問い合わせください。',
+  title: '中古車買取・販売・輸出｜草加市・野田市のゼーントレーディング合同会社',
+  description: '埼玉県草加市のゼーントレーディング合同会社。中古車の買取・販売、トラック・商用車の購入・売却を全国対応。車両やパーツを世界各国へ輸出しています。新田駅徒歩6分の本社と千葉県野田市のヤード。LINE・WhatsApp・電話で気軽にご相談ください。',
+  exportDescription: 'ゼーントレーディング合同会社は、車両やパーツを世界各国へ輸出しています。',
 };
 
 export const mapLink = (address: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 
 export const navigation = [
-  { href: '#service', label: '買取・販売' },
+  { href: '#service', label: '買取・販売・輸出' },
   { href: '#reasons', label: '選ばれる理由' },
   { href: '#flow', label: 'ご相談の流れ' },
   { href: '#company', label: '会社概要' },
